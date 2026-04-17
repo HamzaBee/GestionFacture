@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeShield — Propositions / Devis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sidebar-w: 260px; --topbar-h: 64px;
+      --bg: #f8faf9; --surface: #ffffff; --surface-2: #f1f7f3; --surface-3: #e2efe6;
+      --border: rgba(0,0,0,0.08);
+      --accent: #15803d; --accent-soft: rgba(21,128,61,0.08); --accent-glow: rgba(21,128,61,0.20);
+      --green: #16a34a; --red: #dc2626; --yellow: #d97706;
+      --text-1: #1a1a2e; --text-2: #475569; --text-3: #94a3b8;
+      --radius: 12px; --radius-sm: 8px;
+    }
+    html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-1); }
+    .app { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: #15803d; border-right: none; display: flex; flex-direction: column; overflow-y: auto; }
+    .sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .logo-icon { width: 38px; height: 38px; background: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: none; }
+    .logo-text { font-size: 17px; font-weight: 700; color: #ffffff; }
+    .logo-text span { color: #bbf7d0; }
+    .section-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.5); padding: 20px 20px 8px; }
+    .nav { list-style: none; padding: 0 10px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-item a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; font-weight: 500; transition: all .18s; }
+    .nav-item a:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+    .nav-item.active a { background: rgba(255,255,255,0.15); color: #ffffff; box-shadow: inset 3px 0 0 #ffffff; }
+    .material-symbols-rounded { font-size: 20px; font-variation-settings: 'FILL' 1; }
+    .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,0.15); }
+    .user-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-sm); }
+    .user-avatar { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; }
+    .user-info { flex: 1; }
+    .user-name { font-size: 13px; font-weight: 600; color: #ffffff; }
+    .user-role { font-size: 11px; color: rgba(255,255,255,0.5); }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: var(--topbar-h); flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 24px; }
+    .topbar-title { font-size: 15px; font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+    .topbar-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, #15803d, #22c55e); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; cursor: pointer; border: 2px solid var(--accent); margin-left: auto; }
+    .content { flex: 1; overflow-y: auto; padding: 28px; display: flex; flex-direction: column; gap: 24px; }
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .page-title { font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+    .page-subtitle { font-size: 13px; color: var(--text-2); margin-top: 3px; }
+
+    /* BUTTONS */
+    .btn-primary { display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-sm); background: linear-gradient(135deg, #16a34a, #22c55e); color: white; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; transition: all .18s; box-shadow: 0 4px 14px rgba(34,197,94,.35); white-space: nowrap; }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-outline { padding: 10px 18px; border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--border); color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 6px; transition: all .18s; }
+    .btn-outline:hover { background: var(--surface-2); color: var(--text-1); }
+
+    /* FORM SECTIONS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .card-section { padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .card-section:last-child { border-bottom: none; }
+    .section-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .section-title .material-symbols-rounded { font-size: 18px; color: var(--accent); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-2); }
+    .form-control { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 13px; font-size: 13px; color: var(--text-1); font-family: inherit; outline: none; transition: border-color .2s, box-shadow .2s; }
+    .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .form-control::placeholder { color: var(--text-3); }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+
+    /* LINE ITEMS */
+    .items-header { display: grid; grid-template-columns: 1fr 200px 80px 100px 100px 100px 40px; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .items-header span { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); }
+    .item-row { display: grid; grid-template-columns: 1fr 200px 80px 100px 100px 100px 40px; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .item-row .form-control { padding: 8px 10px; font-size: 12px; }
+    .item-total { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--green); min-height: 38px; background: rgba(34,197,94,.08); border-radius: var(--radius-sm); }
+    .remove-btn { width: 36px; height: 36px; border-radius: 8px; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); color: var(--red); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; }
+    .remove-btn:hover { background: rgba(239,68,68,.2); }
+    .remove-btn .material-symbols-rounded { font-size: 16px; }
+    .add-item-btn { display: flex; align-items: center; gap: 6px; padding: 10px; color: var(--accent); cursor: pointer; font-size: 13px; font-weight: 500; transition: color .18s; background: none; border: 1px dashed rgba(21,128,61,.3); border-radius: var(--radius-sm); margin-top: 10px; justify-content: center; }
+    .add-item-btn:hover { color: var(--text-1); border-color: var(--accent); background: var(--accent-soft); }
+
+    /* TOTALS */
+    .totals-panel { display: flex; justify-content: flex-end; }
+    .totals-box { width: 320px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .total-row:last-child { border-bottom: none; }
+    .total-row.highlight { background: linear-gradient(135deg, rgba(34,197,94,.1), rgba(34,197,94,.05)); }
+    .total-label { font-size: 13px; color: var(--text-2); }
+    .total-value { font-size: 15px; font-weight: 700; }
+    .total-value.green { color: var(--green); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 20px; font-size: 13.5px; font-weight: 500; z-index: 200; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.1); transform: translateY(80px); opacity: 0; transition: all .3s cubic-bezier(.34,1.56,.64,1); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.error { border-left: 3px solid var(--red); }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <a href="/dashboard.html" style="text-decoration:none">
+      <div class="sidebar-logo">
+        <div class="logo-icon" style="background: none; box-shadow: none;">
+          <img src="images/logo.png?v=2" style="width: 100%; height: auto; border-radius: 8px; object-fit: contain;" alt="Logo" onerror="this.src='images/logo.png'; this.onerror=function(){this.parentElement.innerHTML='🛡️'}" />
+        </div>
+        <div class="logo-text">HOME<span> SHIELD</span></div>
+      </div>
+    </a>
+    <div class="section-label">Principal</div>
+    <ul class="nav">
+      <li class="nav-item"><a href="/dashboard.html"><span class="material-symbols-rounded">dashboard</span> Dashboard</a></li>
+      <li class="nav-item"><a href="/dashboard.html"><span class="material-symbols-rounded">receipt_long</span> Factures</a></li>
+      <li class="nav-item active"><a href="/propositions.html"><span class="material-symbols-rounded">description</span> Propositions</a></li>
+      <li class="nav-item"><a href="#"><span class="material-symbols-rounded">group</span> Clients</a></li>
+      <li class="nav-item"><a href="#"><span class="material-symbols-rounded">local_shipping</span> Livraisons</a></li>
+    </ul>
+    <div class="section-label">Finance</div>
+    <ul class="nav">
+      <li class="nav-item"><a href="#"><span class="material-symbols-rounded">payments</span> Paiements</a></li>
+      <li class="nav-item"><a href="#"><span class="material-symbols-rounded">bar_chart</span> Rapports</a></li>
+    </ul>
+    <div class="section-label">Système</div>
+    <ul class="nav">
+      <li class="nav-item"><a href="#"><span class="material-symbols-rounded">settings</span> Paramètres</a></li>
+      <li class="nav-item"><a href="#"><span class="material-symbols-rounded">help</span> Aide</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">AM</div>
+        <div class="user-info">
+          <div class="user-name">Admin Mizo</div>
+          <div class="user-role">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="material-symbols-rounded" style="font-size:17px">home</span>
+        Accueil <span class="material-symbols-rounded" style="font-size:17px">chevron_right</span>
+        <span style="color:var(--text-1)">Propositions</span>
+      </div>
+      <div class="topbar-avatar">AM</div>
+    </header>
+
+    <main class="content">
+      <!-- Header -->
+      <div class="page-header">
+        <div>
+          <div class="page-title">📋 Nouvelle Proposition</div>
+          <div class="page-subtitle">Remplissez les informations ci-dessous pour générer un devis professionnel en PDF.</div>
+        </div>
+        <button class="btn-primary" id="generate-btn" onclick="generatePdf()">
+          <span class="material-symbols-rounded">picture_as_pdf</span> Générer le PDF
+        </button>
+      </div>
+
+      <!-- FORM -->
+      <div class="card">
+
+        <!-- Section 1: Proposal Header -->
+        <div class="card-section">
+          <div class="section-title">
+            <span class="material-symbols-rounded">badge</span> Informations de la Proposition
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">N° Proposition</label>
+              <input class="form-control" id="proposalNumber" placeholder="DV 2610-0904" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date de proposition</label>
+              <input class="form-control" id="proposalDate" type="date" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date fin de validité</label>
+              <input class="form-control" id="validityDate" type="date" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">N° DOVIS</label>
+              <input class="form-control" id="dovisNumber" placeholder="2614" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Code Client</label>
+              <input class="form-control" id="clientCode" placeholder="H.S 2609_0904" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Client Info -->
+        <div class="card-section">
+          <div class="section-title">
+            <span class="material-symbols-rounded">apartment</span> Informations du Client
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Nom du Client / Résidence</label>
+              <input class="form-control" id="clientName" placeholder="RESIDENCE LES JARDINS DE BOUZNIKA JHA 2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Adresse / Ville</label>
+              <input class="form-control" id="clientAddress" placeholder="BOUZNIKA" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Service Items -->
+        <div class="card-section">
+          <div class="section-title">
+            <span class="material-symbols-rounded">pest_control</span> Prestations de Services
+          </div>
+
+          <div class="items-header">
+            <span>Désignation & Détails</span>
+            <span>Détails techniques</span>
+            <span>Qté</span>
+            <span>Unité</span>
+            <span>P.U. HT</span>
+            <span>Total HT</span>
+            <span></span>
+          </div>
+          <div id="items-container">
+            <!-- Dynamic rows added here -->
+          </div>
+          <button class="add-item-btn" onclick="addItem()">
+            <span class="material-symbols-rounded">add_circle</span> Ajouter une prestation
+          </button>
+        </div>
+
+        <!-- Section 4: Additional Notes -->
+        <div class="card-section">
+          <div class="section-title">
+            <span class="material-symbols-rounded">event_note</span> Fréquence & Notes Complémentaires
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Informations complémentaires (fréquence, produits, planning préventif…)</label>
+            <textarea class="form-control" id="additionalNotes" rows="5" placeholder="Fréquence :
+3 PASSAGES : 1 PASSAGE PAR SEMAINE ET LE 3EME APRES 15 JOURS
+
+(ET APRES TOIR PASSAGE CURATIFS UN PASSAGE CHAQUE 3 MOIS PREVENTIF)
+
+L'ENSEMBLE DES PRODUITS UTILISER HOLOGUE PAR MINISTERE DE LA SANTÉ ET SONT DESTINÉS À L'HYGIÈNE PUBLIQUE"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 5: Payment Terms -->
+        <div class="card-section">
+          <div class="section-title">
+            <span class="material-symbols-rounded">account_balance</span> Conditions de Paiement
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Mode de règlement</label>
+              <input class="form-control" id="paymentMethod" value="chèque au virement ou bien en espèce" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Timing de règlement</label>
+              <input class="form-control" id="paymentTiming" value="à la fin de chaque passage" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOTALS PANEL -->
+      <div class="totals-panel">
+        <div class="totals-box">
+          <div class="total-row">
+            <span class="total-label">Total HT</span>
+            <span class="total-value" id="t-ht">0.00 MAD</span>
+          </div>
+          <div class="total-row">
+            <span class="total-label">TVA 20%</span>
+            <span class="total-value" id="t-tva">0.00 MAD</span>
+          </div>
+          <div class="total-row highlight">
+            <span class="total-label" style="font-weight:600;color:var(--text-1)">Total TTC</span>
+            <span class="total-value green" id="t-ttc">0.00 MAD</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="material-symbols-rounded" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  const API = 'http://localhost:8080/api/proposals/generate-pdf';
+  let itemCounter = 0;
+
+  // ── Format helpers ──────────────────────────────
+  function fmtDA(n) {
+    return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' MAD';
+  }
+
+  function formatDateFR(isoDate) {
+    if (!isoDate) return '';
+    // isoDate is "YYYY-MM-DD" from <input type="date">
+    const parts = isoDate.split('-');
+    if (parts.length !== 3) return isoDate;
+    return parts[2] + '/' + parts[1] + '/' + parts[0]; // DD/MM/YYYY
+  }
+
+  // ── Add / Remove Items ──────────────────────────
+  function addItem(designation = '', details = '', qty = '', unit = 'PASSAGES', price = '') {
+    itemCounter++;
+    const id = itemCounter;
+    const container = document.getElementById('items-container');
+
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.id = 'item-' + id;
+    row.innerHTML = `
+      <textarea class="form-control" placeholder="Description de la prestation…" oninput="recalc()" data-field="designation">${designation}</textarea>
+      <textarea class="form-control" placeholder="Détails techniques, scope…" style="font-size:11px" oninput="recalc()" data-field="details">${details}</textarea>
+      <input class="form-control" type="number" min="1" placeholder="3" oninput="recalc()" data-field="qty" value="${qty}" />
+      <input class="form-control" placeholder="PASSAGES" data-field="unit" value="${unit}" />
+      <input class="form-control" type="number" min="0" step="0.01" placeholder="3000" oninput="recalc()" data-field="price" value="${price}" />
+      <div class="item-total" id="item-total-${id}">0.00</div>
+      <button class="remove-btn" onclick="removeItem(${id})"><span class="material-symbols-rounded">close</span></button>
+    `;
+    container.appendChild(row);
+    recalc();
+  }
+
+  function removeItem(id) {
+    const el = document.getElementById('item-' + id);
+    if (el) el.remove();
+    recalc();
+  }
+
+  // ── Recalculate Totals ──────────────────────────
+  function recalc() {
+    let totalHT = 0;
+    document.querySelectorAll('.item-row').forEach(row => {
+      const qty   = parseFloat(row.querySelector('[data-field="qty"]').value) || 0;
+      const price = parseFloat(row.querySelector('[data-field="price"]').value) || 0;
+      const ht    = qty * price;
+      totalHT += ht;
+      const totalEl = row.querySelector('.item-total');
+      if (totalEl) totalEl.textContent = fmtDA(ht).replace(' MAD', '');
+    });
+
+    const tva = totalHT * 0.20;
+    const ttc = totalHT + tva;
+
+    document.getElementById('t-ht').textContent  = fmtDA(totalHT);
+    document.getElementById('t-tva').textContent = fmtDA(tva);
+    document.getElementById('t-ttc').textContent = fmtDA(ttc);
+  }
+
+  // ── Collect form data ───────────────────────────
+  function collectData() {
+    const items = [];
+    document.querySelectorAll('.item-row').forEach(row => {
+      items.push({
+        designation:  row.querySelector('[data-field="designation"]').value,
+        details:      row.querySelector('[data-field="details"]').value,
+        quantity:     parseInt(row.querySelector('[data-field="qty"]').value) || null,
+        quantityUnit: row.querySelector('[data-field="unit"]').value,
+        unitPrice:    parseFloat(row.querySelector('[data-field="price"]').value) || null,
+      });
+    });
+
+    return {
+      proposalNumber: document.getElementById('proposalNumber').value,
+      proposalDate:   formatDateFR(document.getElementById('proposalDate').value),
+      validityDate:   formatDateFR(document.getElementById('validityDate').value),
+      clientCode:     document.getElementById('clientCode').value,
+      dovisNumber:    document.getElementById('dovisNumber').value,
+      clientName:     document.getElementById('clientName').value,
+      clientAddress:  document.getElementById('clientAddress').value,
+      items:          items,
+      additionalNotes: document.getElementById('additionalNotes').value,
+      paymentMethod:  document.getElementById('paymentMethod').value,
+      paymentTiming:  document.getElementById('paymentTiming').value,
+    };
+  }
+
+  // ── Generate PDF ────────────────────────────────
+  async function generatePdf() {
+    const btn = document.getElementById('generate-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-rounded">hourglass_top</span> Génération…';
+
+    try {
+      const data = collectData();
+      const res  = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) throw new Error('Server error: ' + res.statusText);
+
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+
+      // Open PDF in new tab
+      window.open(url, '_blank');
+
+      showToast('success', '✅ PDF généré avec succès !');
+    } catch (e) {
+      showToast('error', '❌ Erreur: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-rounded">picture_as_pdf</span> Générer le PDF';
+    }
+  }
+
+  // ── Toast ───────────────────────────────────────
+  function showToast(type, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-icon').textContent = type === 'success' ? 'check_circle' : 'error';
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Boot: Add 2 default rows ────────────────────
+  addItem(
+    'Opérations de lutte contre les nuisibles. Dératisation et désinsectisation selon le protocole de trois passages curatifs.',
+    'Concernant le client, les interventions couvrent :\n_ TRAITEMENT LES PARTIES COMMUNES',
+    3, 'PASSAGES', 3000
+  );
+  addItem(
+    'La dératisation installation postes.\nLa désinsectisation dans pulvérisation et la fumigation.',
+    '',
+    17, 'POSTES', 90
+  );
+</script>
+</body>
+</html>
