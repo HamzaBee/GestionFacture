@@ -116,7 +116,7 @@
     <div class="section-label">Principal</div>
     <ul class="nav">
       <li class="nav-item"><a href="/dashboard.html"><span class="material-symbols-rounded">dashboard</span> Dashboard</a></li>
-      <li class="nav-item"><a href="/dashboard.html"><span class="material-symbols-rounded">receipt_long</span> Factures</a></li>
+      <li class="nav-item"><a href="/factures.html"><span class="material-symbols-rounded">receipt_long</span> Factures</a></li>
       <li class="nav-item active"><a href="/propositions.html"><span class="material-symbols-rounded">description</span> Propositions</a></li>
       <li class="nav-item"><a href="#"><span class="material-symbols-rounded">group</span> Clients</a></li>
       <li class="nav-item"><a href="#"><span class="material-symbols-rounded">local_shipping</span> Livraisons</a></li>
@@ -157,7 +157,7 @@
       <!-- Header -->
       <div class="page-header">
         <div>
-          <div class="page-title">📋 Nouvelle Proposition</div>
+          <div class="page-title" style="display:flex;align-items:center;gap:10px"><span class="material-symbols-rounded" style="font-size:26px;color:var(--accent)">note_add</span> Nouvelle Proposition</div>
           <div class="page-subtitle">Remplissez les informations ci-dessous pour générer un devis professionnel en PDF.</div>
         </div>
         <button class="btn-primary" id="generate-btn" onclick="generatePdf()">
@@ -171,7 +171,7 @@
         <!-- Section 1: Proposal Header -->
         <div class="card-section">
           <div class="section-title">
-            <span class="material-symbols-rounded">badge</span> Informations de la Proposition
+            <span class="material-symbols-rounded">description</span> Informations de la Proposition
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -200,7 +200,7 @@
         <!-- Section 2: Client Info -->
         <div class="card-section">
           <div class="section-title">
-            <span class="material-symbols-rounded">apartment</span> Informations du Client
+            <span class="material-symbols-rounded">corporate_fare</span> Informations du Client
           </div>
           <div class="form-grid-2">
             <div class="form-group">
@@ -217,7 +217,7 @@
         <!-- Section 3: Service Items -->
         <div class="card-section">
           <div class="section-title">
-            <span class="material-symbols-rounded">pest_control</span> Prestations de Services
+            <span class="material-symbols-rounded">format_list_bulleted</span> Prestations de Services
           </div>
 
           <div class="items-header">
@@ -414,9 +414,9 @@ L'ENSEMBLE DES PRODUITS UTILISER HOLOGUE PAR MINISTERE DE LA SANTÉ ET SONT DEST
       // Open PDF in new tab
       window.open(url, '_blank');
 
-      showToast('success', '✅ PDF généré avec succès !');
+      showToast('success', 'PDF généré avec succès !');
     } catch (e) {
-      showToast('error', '❌ Erreur: ' + e.message);
+      showToast('error', 'Erreur: ' + e.message);
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<span class="material-symbols-rounded">picture_as_pdf</span> Générer le PDF';
