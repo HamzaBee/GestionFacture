@@ -5,6 +5,9 @@ import com.app.invoicemanagement.invoice.model.enums.InvoiceCategory;
 import com.app.invoicemanagement.invoice.model.enums.PaymentMethod;
 import com.app.invoicemanagement.invoice.model.enums.PaymentStatus;
 import com.app.invoicemanagement.invoice.repository.InvoiceRepository;
+import com.app.invoicemanagement.livraison.model.Livraison;
+import com.app.invoicemanagement.livraison.model.enums.LivraisonStatus;
+import com.app.invoicemanagement.livraison.repository.LivraisonRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -23,6 +26,8 @@ import java.util.Random;
 public class DataSeeder implements CommandLineRunner {
 
     private final InvoiceRepository invoiceRepository;
+    private final com.app.invoicemanagement.client.repository.ClientRepository clientRepository;
+    private final LivraisonRepository livraisonRepository;
 
     private static final String[] RAISON_SOCIALES = {
         "Maison El Baraka", "Coffee Shop Oran", "Atelier Mécanique Bensalem",
@@ -50,46 +55,93 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (invoiceRepository.count() > 0) {
-            log.info("Database already seeded — skipping.");
-            return;
+        if (clientRepository.count() == 0) {
+            List<com.app.invoicemanagement.client.model.Client> clients = new ArrayList<>();
+            for (String rs : RAISON_SOCIALES) {
+                clients.add(com.app.invoicemanagement.client.model.Client.builder()
+                        .raisonSociale(rs)
+                        .address("Rue de la Liberté, Algérie")
+                        .phone("0550-000-000")
+                        .email(rs.toLowerCase().replace(" ", ".") + "@example.com")
+                        .contactPerson("Manager " + rs.split(" ")[0])
+                        .build());
+            }
+            clientRepository.saveAll(clients);
+            log.info("✅ DataSeeder: Clients seeded.");
         }
 
-        Random rnd = new Random(42);
-        List<Invoice> invoices = new ArrayList<>(100);
-        LocalDate base = LocalDate.of(2025, 1, 1);
+        if (invoiceRepository.count() == 0) {
+            Random rnd = new Random(42);
+            List<Invoice> invoices = new ArrayList<>(100);
+            LocalDate base = LocalDate.of(2025, 1, 1);
 
-        for (int i = 1; i <= 100; i++) {
-            String rs = RAISON_SOCIALES[rnd.nextInt(RAISON_SOCIALES.length)];
-            InvoiceCategory cat  = CATEGORIES[rnd.nextInt(CATEGORIES.length)];
-            PaymentMethod   meth = METHODS[rnd.nextInt(METHODS.length)];
-            PaymentStatus   stat = STATUSES[rnd.nextInt(STATUSES.length)];
-            String contact = CONTACTS[rnd.nextInt(CONTACTS.length)];
+            for (int i = 1; i <= 100; i++) {
+                String rs = RAISON_SOCIALES[rnd.nextInt(RAISON_SOCIALES.length)];
+                InvoiceCategory cat  = CATEGORIES[rnd.nextInt(CATEGORIES.length)];
+                PaymentMethod   meth = METHODS[rnd.nextInt(METHODS.length)];
+                PaymentStatus   stat = STATUSES[rnd.nextInt(STATUSES.length)];
+                String contact = CONTACTS[rnd.nextInt(CONTACTS.length)];
 
-            // Spread dates across 2025–2026
-            LocalDate date = base.plusDays(rnd.nextInt(470));
+                // Spread dates across 2025–2026
+                LocalDate date = base.plusDays(rnd.nextInt(470));
 
-            // Random amount 500 – 98 000
-            double raw = 500 + rnd.nextDouble() * 97_500;
-            BigDecimal amount = BigDecimal.valueOf(raw).setScale(2, RoundingMode.HALF_UP);
+                // Random amount 500 – 98 000
+                double raw = 500 + rnd.nextDouble() * 97_500;
+                BigDecimal amount = BigDecimal.valueOf(raw).setScale(2, RoundingMode.HALF_UP);
 
-            String invoiceNum  = String.valueOf(i);
-            String deliveryNum = String.valueOf(i);
+                String invoiceNum  = String.valueOf(i);
+                String deliveryNum = String.valueOf(i);
 
-            invoices.add(Invoice.builder()
-                    .category(cat)
-                    .raisonSociale(rs)
-                    .invoiceNumber(invoiceNum)
-                    .deliveryNoteNumber(deliveryNum)
-                    .amount(amount)
-                    .paymentDate(date)
-                    .paymentMethod(meth)
-                    .paymentStatus(stat)
-                    .contact(contact)
-                    .build());
+                invoices.add(Invoice.builder()
+                        .category(cat)
+                        .raisonSociale(rs)
+                        .invoiceNumber(invoiceNum)
+                        .deliveryNoteNumber(deliveryNum)
+                        .amount(amount)
+                        .paymentDate(date)
+                        .paymentMethod(meth)
+                        .paymentStatus(stat)
+                        .contact(contact)
+                        .build());
+            }
+
+            invoiceRepository.saveAll(invoices);
+            log.info("✅ DataSeeder: 100 fake invoices inserted successfully.");
         }
 
-        invoiceRepository.saveAll(invoices);
-        log.info("✅ DataSeeder: 100 fake invoices inserted successfully.");
+        // ── Seed Livraisons ──────────────────────────────
+        if (livraisonRepository.count() == 0) {
+            List<Invoice> allInvoices = invoiceRepository.findAll();
+            if (allInvoices.isEmpty()) {
+                log.warn("⚠️ No invoices found — skipping livraison seeding.");
+                return;
+            }
+
+            Random rnd = new Random(99);
+            List<Livraison> livraisons = new ArrayList<>(60);
+            LocalDate baseDate = LocalDate.of(2025, 1, 15);
+
+            for (int i = 1; i <= 60; i++) {
+                Invoice linkedInvoice = allInvoices.get(rnd.nextInt(allInvoices.size()));
+                LocalDate dateEmission = baseDate.plusDays(rnd.nextInt(450));
+
+                // 60% LIVREE, 40% EN_ATTENTE
+                boolean isDelivered = rnd.nextDouble() < 0.60;
+                LivraisonStatus status = isDelivered ? LivraisonStatus.LIVREE : LivraisonStatus.EN_ATTENTE;
+                LocalDate dateLivraison = isDelivered ? dateEmission.plusDays(1 + rnd.nextInt(14)) : null;
+
+                livraisons.add(Livraison.builder()
+                        .bonLivraisonNumber("BL-" + String.format("%04d", i))
+                        .invoice(linkedInvoice)
+                        .clientName(linkedInvoice.getRaisonSociale())
+                        .dateEmission(dateEmission)
+                        .dateLivraison(dateLivraison)
+                        .status(status)
+                        .build());
+            }
+
+            livraisonRepository.saveAll(livraisons);
+            log.info("✅ DataSeeder: 60 fake livraisons inserted successfully.");
+        }
     }
 }

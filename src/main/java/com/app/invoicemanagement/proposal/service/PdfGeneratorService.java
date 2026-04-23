@@ -2,6 +2,8 @@ package com.app.invoicemanagement.proposal.service;
 
 import com.app.invoicemanagement.proposal.dto.ProposalItem;
 import com.app.invoicemanagement.proposal.dto.ProposalRequest;
+import com.app.invoicemanagement.proposal.dto.AttestationRequest;
+import com.app.invoicemanagement.proposal.dto.ClientAttestationRequest;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +72,288 @@ public class PdfGeneratorService {
         }
 
         return baos.toByteArray();
+    }
+
+    public byte[] generateInvoiceAttestation(AttestationRequest req) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        Document doc = new Document(PageSize.A4, 30, 30, 20, 30);
+
+        try {
+            PdfWriter.getInstance(doc, baos);
+            doc.open();
+
+            addSimpleHeader(doc);
+            
+            // Decorative line
+            doc.add(spacer(5));
+            PdfPTable line = new PdfPTable(1);
+            line.setWidthPercentage(100);
+            PdfPCell cell = new PdfPCell();
+            cell.setBorder(Rectangle.BOTTOM);
+            cell.setBorderWidth(1f);
+            cell.setBorderColor(GREEN_DARK);
+            line.addCell(cell);
+            doc.add(line);
+
+            doc.add(spacer(15));
+
+            Paragraph title = new Paragraph("ATTESTATION DE FACTURATION", TITLE_FONT);
+            title.setAlignment(Element.ALIGN_CENTER);
+            title.setSpacingAfter(10);
+            doc.add(title);
+            doc.add(spacer(10));
+
+            Paragraph body = new Paragraph();
+            body.setLeading(16f);
+            body.setAlignment(Element.ALIGN_JUSTIFIED);
+            body.add(new Chunk("Je soussignée, la Direction de la société ", NORMAL_FONT));
+            body.add(new Chunk("HOME SHIELD", BOLD_FONT));
+            body.add(new Chunk(", atteste par la présente que la facture n° ", NORMAL_FONT));
+            body.add(new Chunk(safe(req.getInvoiceNumber()), BOLD_FONT));
+            body.add(new Chunk(", établie au bénéfice de :\n\n", NORMAL_FONT));
+            doc.add(body);
+
+            Paragraph clientName = new Paragraph(safe(req.getRaisonSociale()).toUpperCase(), new Font(Font.HELVETICA, 12, Font.BOLD, Color.BLACK));
+            clientName.setAlignment(Element.ALIGN_CENTER);
+            clientName.setSpacingBefore(5);
+            clientName.setSpacingAfter(10);
+            doc.add(clientName);
+
+            Paragraph details = new Paragraph();
+            details.setLeading(16f);
+            details.add(new Chunk("Est validée pour un montant total de ", NORMAL_FONT));
+            details.add(new Chunk(formatMoney(req.getAmount() != null ? req.getAmount() : BigDecimal.ZERO), BOLD_FONT));
+            details.add(new Chunk(", relative à la prestation de service catégorie ", NORMAL_FONT));
+            details.add(new Chunk(safe(req.getCategory()), BOLD_FONT));
+            details.add(new Chunk(", en date du ", NORMAL_FONT));
+            details.add(new Chunk(safe(req.getPaymentDate()), BOLD_FONT));
+            details.add(new Chunk(".\n\nLa présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.", NORMAL_FONT));
+            doc.add(details);
+
+            doc.add(spacer(20));
+            Paragraph place = new Paragraph("Fait à Casablanca, le " + safe(req.getTodayDate()), NORMAL_FONT);
+            place.setAlignment(Element.ALIGN_RIGHT);
+            doc.add(place);
+
+            doc.add(spacer(15));
+            addSignatureSection(doc);
+            
+            doc.add(spacer(15));
+            addCompanyFooter(doc);
+
+            doc.close();
+        } catch (Exception e) {
+            log.error("Attestation generation failed", e);
+            throw new RuntimeException("Failed to generate Attestation", e);
+        }
+        return baos.toByteArray();
+    }
+
+    public byte[] generateClientAttestation(ClientAttestationRequest req) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        Document doc = new Document(PageSize.A4, 30, 30, 20, 30);
+
+        try {
+            PdfWriter.getInstance(doc, baos);
+            doc.open();
+
+            addSimpleHeader(doc);
+
+            // Decorative line
+            doc.add(spacer(5));
+            PdfPTable line = new PdfPTable(1);
+            line.setWidthPercentage(100);
+            PdfPCell cell = new PdfPCell();
+            cell.setBorder(Rectangle.BOTTOM);
+            cell.setBorderWidth(1f);
+            cell.setBorderColor(GREEN_DARK);
+            line.addCell(cell);
+            doc.add(line);
+
+            doc.add(spacer(15));
+
+            Paragraph title = new Paragraph("ATTESTATION DE SITUATION CLIENT", TITLE_FONT);
+            title.setAlignment(Element.ALIGN_CENTER);
+            doc.add(title);
+            doc.add(spacer(15));
+
+            Paragraph body = new Paragraph();
+            body.setLeading(16f);
+            body.setAlignment(Element.ALIGN_JUSTIFIED);
+            body.add(new Chunk("Je soussignée, la Direction de la société ", NORMAL_FONT));
+            body.add(new Chunk("HOME SHIELD", BOLD_FONT));
+            body.add(new Chunk(", atteste par la présente que la société désignée ci-après :\n\n", NORMAL_FONT));
+            doc.add(body);
+
+            Paragraph clientName = new Paragraph(safe(req.getRaisonSociale()).toUpperCase(), new Font(Font.HELVETICA, 12, Font.BOLD, Color.BLACK));
+            clientName.setAlignment(Element.ALIGN_CENTER);
+            clientName.setSpacingAfter(10);
+            doc.add(clientName);
+
+            Paragraph infoText = new Paragraph("Est enregistrée dans nos registres en tant que partenaire commercial actif. Cette attestation confirme les informations d'identification suivantes :", NORMAL_FONT);
+            infoText.setSpacingAfter(10);
+            doc.add(infoText);
+
+            PdfPTable infoTable = new PdfPTable(2);
+            infoTable.setWidthPercentage(80);
+            infoTable.setHorizontalAlignment(Element.ALIGN_CENTER);
+            infoTable.setWidths(new float[]{30, 70});
+
+            addInfoRow(infoTable, "Contact :", safe(req.getContactPerson()));
+            addInfoRow(infoTable, "Adresse :", safe(req.getAddress()));
+            addInfoRow(infoTable, "Email :", safe(req.getEmail()));
+            doc.add(infoTable);
+
+            doc.add(spacer(15));
+            doc.add(new Paragraph("La présente attestation est délivrée pour servir et valoir ce que de droit.", NORMAL_FONT));
+
+            doc.add(spacer(15));
+            Paragraph place = new Paragraph("Fait à Casablanca, le " + safe(req.getTodayDate()), NORMAL_FONT);
+            place.setAlignment(Element.ALIGN_RIGHT);
+            doc.add(place);
+
+            doc.add(spacer(15));
+            addSignatureSection(doc);
+            doc.add(spacer(15));
+            addCompanyFooter(doc);
+
+            doc.close();
+        } catch (Exception e) {
+            log.error("Client Attestation generation failed", e);
+            throw new RuntimeException("Failed to generate Client Attestation", e);
+        }
+        return baos.toByteArray();
+    }
+
+    public byte[] generateBonLivraison(com.app.invoicemanagement.proposal.dto.LivraisonPdfRequest req) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        Document doc = new Document(PageSize.A4, 30, 30, 20, 30);
+
+        try {
+            PdfWriter.getInstance(doc, baos);
+            doc.open();
+
+            addSimpleHeader(doc);
+
+            // Decorative line
+            doc.add(spacer(5));
+            PdfPTable line = new PdfPTable(1);
+            line.setWidthPercentage(100);
+            PdfPCell cell = new PdfPCell();
+            cell.setBorder(Rectangle.BOTTOM);
+            cell.setBorderWidth(1f);
+            cell.setBorderColor(GREEN_DARK);
+            line.addCell(cell);
+            doc.add(line);
+
+            doc.add(spacer(15));
+
+            Paragraph title = new Paragraph("BON DE LIVRAISON", TITLE_FONT);
+            title.setAlignment(Element.ALIGN_CENTER);
+            title.setSpacingAfter(10);
+            doc.add(title);
+            doc.add(spacer(10));
+
+            // BL Info table
+            PdfPTable infoTable = new PdfPTable(2);
+            infoTable.setWidthPercentage(80);
+            infoTable.setHorizontalAlignment(Element.ALIGN_CENTER);
+            infoTable.setWidths(new float[]{35, 65});
+
+            addInfoRow(infoTable, "N° Bon de Livraison :", safe(req.getBonLivraisonNumber()));
+            addInfoRow(infoTable, "N° Facture associée :", safe(req.getInvoiceNumber()));
+            addInfoRow(infoTable, "Client :", safe(req.getClientName()));
+            addInfoRow(infoTable, "Date d'émission :", safe(req.getDateEmission()));
+            addInfoRow(infoTable, "Date de livraison :", safe(req.getDateLivraison(), "Non livrée"));
+            addInfoRow(infoTable, "Statut :", safe(req.getStatus()));
+            doc.add(infoTable);
+
+            doc.add(spacer(20));
+
+            Paragraph body = new Paragraph();
+            body.setLeading(16f);
+            body.setAlignment(Element.ALIGN_JUSTIFIED);
+            body.add(new Chunk("Je soussignée, la Direction de la société ", NORMAL_FONT));
+            body.add(new Chunk("HOME SHIELD", BOLD_FONT));
+            body.add(new Chunk(", atteste par la présente que le bon de livraison n° ", NORMAL_FONT));
+            body.add(new Chunk(safe(req.getBonLivraisonNumber()), BOLD_FONT));
+            body.add(new Chunk(", associé à la facture n° ", NORMAL_FONT));
+            body.add(new Chunk(safe(req.getInvoiceNumber()), BOLD_FONT));
+            body.add(new Chunk(", a été établi au bénéfice de :\n\n", NORMAL_FONT));
+            doc.add(body);
+
+            Paragraph clientName = new Paragraph(safe(req.getClientName()).toUpperCase(), new Font(Font.HELVETICA, 12, Font.BOLD, Color.BLACK));
+            clientName.setAlignment(Element.ALIGN_CENTER);
+            clientName.setSpacingBefore(5);
+            clientName.setSpacingAfter(10);
+            doc.add(clientName);
+
+            Paragraph details = new Paragraph();
+            details.setLeading(16f);
+            String statusText = "LIVREE".equalsIgnoreCase(safe(req.getStatus()))
+                    ? "Les marchandises/services ont été livrés en date du " + safe(req.getDateLivraison(), "—") + "."
+                    : "Les marchandises/services sont en attente de livraison.";
+            details.add(new Chunk(statusText, NORMAL_FONT));
+            details.add(new Chunk("\n\nLa présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.", NORMAL_FONT));
+            doc.add(details);
+
+            doc.add(spacer(20));
+            Paragraph place = new Paragraph("Fait à Casablanca, le " + safe(req.getTodayDate()), NORMAL_FONT);
+            place.setAlignment(Element.ALIGN_RIGHT);
+            doc.add(place);
+
+            doc.add(spacer(15));
+            addSignatureSection(doc);
+
+            doc.add(spacer(15));
+            addCompanyFooter(doc);
+
+            doc.close();
+        } catch (Exception e) {
+            log.error("Bon de Livraison generation failed", e);
+            throw new RuntimeException("Failed to generate Bon de Livraison", e);
+        }
+        return baos.toByteArray();
+    }
+
+    private void addInfoRow(PdfPTable table, String label, String value) {
+        PdfPCell c1 = new PdfPCell(new Phrase(label, BOLD_FONT));
+        c1.setBorder(Rectangle.NO_BORDER);
+        c1.setPadding(5);
+        table.addCell(c1);
+
+        PdfPCell c2 = new PdfPCell(new Phrase(value, NORMAL_FONT));
+        c2.setBorder(Rectangle.NO_BORDER);
+        c2.setPadding(5);
+        table.addCell(c2);
+    }
+
+    private void addSimpleHeader(Document doc) throws DocumentException {
+        PdfPTable header = new PdfPTable(2);
+        header.setWidthPercentage(100);
+        header.setWidths(new float[]{50, 50});
+
+        PdfPCell logoCell = new PdfPCell();
+        logoCell.setBorder(Rectangle.NO_BORDER);
+        try {
+            ClassPathResource res = new ClassPathResource("static/images/logo.png");
+            Image logo = Image.getInstance(res.getURL());
+            logo.scaleToFit(100, 100);
+            logoCell.addElement(logo);
+        } catch (Exception e) {
+            logoCell.addElement(new Paragraph("HOME SHIELD", BIG_GREEN_BOLD));
+        }
+
+        PdfPCell infoCell = new PdfPCell();
+        infoCell.setBorder(Rectangle.NO_BORDER);
+        infoCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        Paragraph info = new Paragraph("HOME SHIELD S.A.R.L\nCasablanca, Maroc\nContact@homeshield.ma", SMALL_FONT);
+        info.setAlignment(Element.ALIGN_RIGHT);
+        infoCell.addElement(info);
+
+        header.addCell(logoCell);
+        header.addCell(infoCell);
+        doc.add(header);
     }
 
     // ═══════════════════════════════════════════════
